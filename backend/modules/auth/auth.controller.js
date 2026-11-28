@@ -19,11 +19,7 @@ import { toPublicUser } from './publicUser.dto.js';
 import { signAccessToken } from '../../utils/jwt.js';
 
 
-/**
- * Expose uniquement la représentation publique de la politique canonique.
- * Aucun mot de passe n'est reçu ou évalué par cet endpoint.
- */
-/** Expose only the public registration toggle, never server configuration. */
+/** Expose uniquement le réglage d'inscription publique, sans configuration sensible. */
 export const registrationPolicy = (_req, res) => {
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({
@@ -32,6 +28,10 @@ export const registrationPolicy = (_req, res) => {
     });
 };
 
+/**
+ * Expose uniquement la représentation publique de la politique canonique.
+ * Aucun mot de passe n'est reçu ou évalué par cet endpoint.
+ */
 export const passwordPolicy = async (_req, res) => {
     res.status(200).json({
         status: 'success',

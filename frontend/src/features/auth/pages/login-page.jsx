@@ -55,7 +55,7 @@ function LoginPage() {
   const location = useLocation();
   const statusMessage = getLoginStatusMessage(location);
   const commercialInvitationToken = getCommercialInvitationTokenFromLocation();
-  const { data: publicRegistrationEnabled } = useGetRegistrationPolicyQuery(undefined, {
+  const { data: publicRegistrationEnabled, isError: registrationPolicyError } = useGetRegistrationPolicyQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
   const [login, { isLoading }] = useLoginMutation();
@@ -152,17 +152,17 @@ function LoginPage() {
         </Button>
       </form>
 
-      {(commercialInvitationToken || publicRegistrationEnabled === true) ? (
-      <p className="text-center text-sm text-muted-foreground">
-        Pas encore de compte ?{' '}
-        <Link
-          className="font-medium text-primary hover:underline"
-          state={commercialInvitationToken ? location.state : undefined}
-          to="/register"
-        >
-          Créer un compte
-        </Link>
-      </p>
+      {(commercialInvitationToken || (!registrationPolicyError && publicRegistrationEnabled === true)) ? (
+        <p className="text-center text-sm text-muted-foreground">
+          Pas encore de compte ?{' '}
+          <Link
+            className="font-medium text-primary hover:underline"
+            state={commercialInvitationToken ? location.state : undefined}
+            to="/register"
+          >
+            Créer un compte
+          </Link>
+        </p>
       ) : publicRegistrationEnabled === false ? (
         <p className="text-center text-sm text-muted-foreground">
           La création de compte est actuellement réservée aux personnes invitées.

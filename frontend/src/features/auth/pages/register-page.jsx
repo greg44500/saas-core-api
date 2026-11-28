@@ -76,7 +76,7 @@ function RegisterPage() {
           token: commercialInvitationToken,
         }).unwrap();
       } else {
-        if (publicRegistrationEnabled !== true) return;
+        if (registrationPolicyError || publicRegistrationEnabled !== true) return;
         await registerAccount(payload).unwrap();
       }
 
@@ -98,7 +98,7 @@ function RegisterPage() {
     }
   };
 
-  if (!commercialInvitationToken && publicRegistrationEnabled !== true) {
+  if (!commercialInvitationToken && (registrationPolicyError || publicRegistrationEnabled !== true)) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">Créer votre compte</h1>

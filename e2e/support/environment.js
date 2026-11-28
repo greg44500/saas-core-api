@@ -48,6 +48,7 @@ function getE2eBackendEnvironment() {
     PORT: '5100',
     HTTP_BIND_HOST: '127.0.0.1',
     HTTP_TRUST_PROXY: 'none',
+    PUBLIC_REGISTRATION_ENABLED: 'true',
     CLIENT_URL: E2E_FRONTEND_ORIGIN,
     MONGODB_URI: getE2eMongoUri(),
     JWT_ACCESS_SECRET: 'e2e_test_jwt_access_secret_0123456789abcdef',

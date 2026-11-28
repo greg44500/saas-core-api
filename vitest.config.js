@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => ({
             ...loadEnv(mode, process.cwd(), ''),
             NODE_ENV: 'test',
             HTTP_TRUST_PROXY: 'none',
+            PUBLIC_REGISTRATION_ENABLED: 'true',
             HTTP_BIND_HOST: '127.0.0.1',
             SMTP_HOST: '127.0.0.1',
             SMTP_PORT: '1025',
