@@ -24,7 +24,7 @@ describe('isolation MongoDB des tests', () => {
         uri('app_test').replace('127.0.0.1', '192.0.2.1'),
         uri('app_test').replace('127.0.0.1', 'localhost'),
         uri('app_test').replace('127.0.0.1:27017', '127.0.0.1:27017,192.0.2.1:27017'),
-        'mongodb+srv://fake:secret@cluster.mongodb.net/app_test?replicaSet=rs0',
+        'mongodb+srv://cluster.example.invalid/app_test?replicaSet=rs0',
         local + 'app_test?replicaSet=other', local + 'app_test?replicaSet=true',
         local + 'app_dev?replicaSet=rs0&appName=_test',
         local + 'app_dev/../app_test?replicaSet=rs0',
@@ -33,7 +33,7 @@ describe('isolation MongoDB des tests', () => {
     });
 
     it.each([uri('app_test'), uri('app_bootstrap_e2e_test'),
-        'mongodb+srv://fake:secret@cluster.mongodb.net/app_e2e_test?replicaSet=rs0',
+        'mongodb+srv://cluster.example.invalid/app_e2e_test?replicaSet=rs0',
         uri('app_e2e_test') + '&directConnection=false'])('refuse la cible E2E incompatible', (value) => {
         expect(() => assertSafeE2eMongoUri(value)).toThrow();
     });
