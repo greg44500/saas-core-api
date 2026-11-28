@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { env } from '../../config/env.js';
+import { createPublicRegistrationGuard } from './publicRegistration.middleware.js';
 import {
     forgotPasswordEmailRateLimiter,
     forgotPasswordIpRateLimiter,
@@ -50,6 +52,7 @@ router.get(
 router.post(
     '/register',
     registerIpRateLimiter,
+    createPublicRegistrationGuard(env.PUBLIC_REGISTRATION_ENABLED),
     validateRequest({ body: registerSchema }),
     register,
 );

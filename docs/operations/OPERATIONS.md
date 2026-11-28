@@ -1164,3 +1164,7 @@ La maintenance temporaire de démarrage journalise uniquement les compteurs
 et un code système issu d'une liste fermée. Les chemins, noms de fichiers et
 messages bruts restent hors des journaux. Le résultat interne de la maintenance
 reste inchangé ; ne pas le journaliser en bloc.
+
+## Inscription publique configurable (PRE-BETA-003, branche de travail)
+
+PUBLIC_REGISTRATION_ENABLED vaut true par défaut pour préserver le contrat existant ; false bloque POST /api/auth/register avant validation et création de compte (403). Les routes d'invitation restent soumises à leurs propres contrôles, sans contournement du service d'inscription. Recette intégrée invitations, autres surfaces de création de compte et présentation frontend à qualifier avant bêta. Aucun test exécuté ici.

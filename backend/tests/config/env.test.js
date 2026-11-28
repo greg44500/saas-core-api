@@ -41,6 +41,12 @@ const createValidEnvironment = (overrides = {}) => ({
 });
 
 describe('validateEnvironment', () => {
+    it('conserve l’inscription publique par défaut et valide le mode privé explicite', () => {
+        expect(validateEnvironment(createValidEnvironment()).data.PUBLIC_REGISTRATION_ENABLED).toBe(true);
+        expect(validateEnvironment(createValidEnvironment({ PUBLIC_REGISTRATION_ENABLED: 'false' })).data.PUBLIC_REGISTRATION_ENABLED).toBe(false);
+        expect(validateEnvironment(createValidEnvironment({ PUBLIC_REGISTRATION_ENABLED: 'yes' })).success).toBe(false);
+    });
+
     it('ne fait confiance à aucun proxy par défaut', () => {
         const result = validateEnvironment(createValidEnvironment());
         expect(result.success).toBe(true);

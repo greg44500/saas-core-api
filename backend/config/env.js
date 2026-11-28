@@ -40,6 +40,8 @@ const envSchema = z.object({
         'HTTP_BIND_HOST doit être une adresse IP',
     ).optional(),
     HTTP_TRUST_PROXY: z.enum(['none', 'loopback']).default('none'),
+    PUBLIC_REGISTRATION_ENABLED: z.enum(['true', 'false']).default('true')
+        .transform((value) => value === 'true'),
 
     CLIENT_URL: z
         .url({
