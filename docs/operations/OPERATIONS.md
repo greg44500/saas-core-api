@@ -1159,3 +1159,8 @@ Un superviseur systemd doit laisser une marge (TimeoutStopSec=30s ou plus).
 Les erreurs de démarrage et de fermeture sont journalisées sans texte brut
 du driver. Les logs métier et maintenance restent à auditer séparément.
 Tests préparés, aucune exécution revendiquée.
+
+La maintenance temporaire de démarrage journalise uniquement les compteurs
+et un code système issu d'une liste fermée. Les chemins, noms de fichiers et
+messages bruts restent hors des journaux. Le résultat interne de la maintenance
+reste inchangé ; ne pas le journaliser en bloc.

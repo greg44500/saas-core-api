@@ -97,7 +97,7 @@ describe("Temporary file maintenance service", () => {
             failed: 1,
             failures: [
                 {
-                    fileName: "unexpected-directory",
+                    fileName: "private-upload-name",
                     code: null,
                     message:
                         "La ressource temporaire doit être un fichier ordinaire.",
@@ -132,11 +132,10 @@ describe("Temporary file maintenance service", () => {
                 retained: 0,
                 missing: 0,
                 failed: 1,
-                failures:
-                    cleanupResult.failures,
             },
         );
 
+        expect(JSON.stringify(logger.warn.mock.calls)).not.toContain('private-upload-name');
         expect(logger.info).not.toHaveBeenCalled();
         expect(logger.error).not.toHaveBeenCalled();
     });
@@ -176,10 +175,11 @@ describe("Temporary file maintenance service", () => {
             {
                 code: "EACCES",
                 message:
-                    "Le répertoire temporaire est inaccessible.",
+                    "Le répertoire /secret/private-path est inaccessible.",
             },
         );
 
+        expect(JSON.stringify(logger.error.mock.calls)).not.toContain('/secret/private-path');
         expect(logger.info).not.toHaveBeenCalled();
         expect(logger.warn).not.toHaveBeenCalled();
     });
