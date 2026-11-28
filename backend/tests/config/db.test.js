@@ -44,6 +44,12 @@ describe('connectDB', () => {
         vi.restoreAllMocks();
     });
 
+    it('refuse les connexions de test distantes avant le driver', async () => {
+        const connectSpy = vi.spyOn(mongoose, 'connect').mockResolvedValue(mongoose);
+        await expect(connectDB('mongodb://server.example.invalid:27017/saas_core_test?replicaSet=rs0')).rejects.toThrow('Sécurité MongoDB tests');
+        expect(connectSpy).not.toHaveBeenCalled();
+    });
+
     it('propage une erreur de connexion sans la journaliser ni quitter le processus', async () => {
         const error = new Error('connection failed');
         const connectSpy = vi
@@ -57,11 +63,11 @@ describe('connectDB', () => {
             .mockImplementation(() => undefined);
 
         await expect(
-            connectDB('mongodb://example.test/database'),
+            connectDB('mongodb://127.0.0.1:27017/saas_core_test?replicaSet=rs0'),
         ).rejects.toBe(error);
 
         expect(connectSpy).toHaveBeenCalledWith(
-            'mongodb://example.test/database',
+            'mongodb://127.0.0.1:27017/saas_core_test?replicaSet=rs0&directConnection=true',
             {
                 autoIndex: true,
             },

@@ -19,11 +19,19 @@ const createServerLifecycle = ({
     let stopping;
     let draining = false;
 
+    // A runtime HTTP error must drain dependencies instead of becoming an
+    // unhandled EventEmitter error carrying arbitrary infrastructure details.
+    const onRuntimeError = () => {
+        logger.error('Erreur HTTP après démarrage.');
+        void stop({ failed: true });
+    };
+
     const listen = () => new Promise((resolve, reject) => {
         const onError = (error) => reject(error);
         server.once('error', onError);
         server.listen(listenOptions, () => {
             server.removeListener('error', onError);
+            server.on('error', onRuntimeError);
             resolve();
         });
     });

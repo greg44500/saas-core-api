@@ -88,6 +88,16 @@ describe('Cycle de vie du serveur', () => {
         expect(options.setExitCode).toHaveBeenCalledWith(1);
     });
 
+    it('traite une erreur HTTP après écoute sans exposer son contenu', async () => {
+        const { lifecycle, server, options, calls } = setup();
+        await lifecycle.start();
+        server.emit('error', new Error('private-runtime-details'));
+        await lifecycle.stop();
+        expect(calls).toEqual(['connect', 'cleanup', 'listen', 'draining', 'close', 'disconnect']);
+        expect(options.setExitCode).toHaveBeenCalledWith(1);
+        expect(JSON.stringify(options.logger.error.mock.calls)).not.toContain('private-runtime-details');
+    });
+
     it('ferme MongoDB même si la fermeture HTTP échoue', async () => {
         const { lifecycle, server, options } = setup();
         await lifecycle.start();

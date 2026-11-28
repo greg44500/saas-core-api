@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 import { env } from './env.js';
+import { inspectTestMongoTarget } from '../utils/testMongoTarget.js';
 
 // Protège globalement les filtres Mongoose contre certaines injections
 // d'opérateurs MongoDB provenant de données non fiables.
@@ -26,8 +27,12 @@ const buildMongoConnectionOptions = (nodeEnv = env.NODE_ENV) => ({
  * appelant décide du message opérationnel à exposer et du code de sortie.
  */
 const connectDB = async (mongoURI) => {
+    // Test entrypoints must not bypass the same local target restrictions.
+    const uri = env.NODE_ENV === 'test'
+        ? inspectTestMongoTarget(mongoURI, env.E2E_BYPASS_RATE_LIMITS ? 'e2e' : 'integration').uri
+        : mongoURI;
     await mongoose.connect(
-        mongoURI,
+        uri,
         buildMongoConnectionOptions(),
     );
 };
