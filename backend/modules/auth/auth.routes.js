@@ -21,6 +21,7 @@ import {
     passwordPolicy,
     refresh,
     register,
+    registrationPolicy,
     resetPassword,
 } from './auth.controller.js';
 import {
@@ -32,6 +33,8 @@ import {
 } from './auth.validation.js';
 
 const router = Router();
+
+router.get('/registration-policy', registrationPolicy);
 
 /**
  * Expose la représentation publique de la politique de mot de passe.

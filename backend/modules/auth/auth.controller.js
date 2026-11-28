@@ -2,6 +2,7 @@ import {
     refreshCookieName,
     refreshCookieOptions,
 } from '../../config/cookie.config.js';
+import { env } from '../../config/env.js';
 import { getPublicPasswordPolicy } from '../../shared/security/passwordPolicy.js';
 
 import { revokeCurrentAuthSession, rotateAuthSession, revokeAllUserAuthSessions, } from '../authSessions/authSession.service.js';
@@ -22,6 +23,15 @@ import { signAccessToken } from '../../utils/jwt.js';
  * Expose uniquement la représentation publique de la politique canonique.
  * Aucun mot de passe n'est reçu ou évalué par cet endpoint.
  */
+/** Expose only the public registration toggle, never server configuration. */
+export const registrationPolicy = (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({
+        status: 'success',
+        data: { publicRegistrationEnabled: env.PUBLIC_REGISTRATION_ENABLED },
+    });
+};
+
 export const passwordPolicy = async (_req, res) => {
     res.status(200).json({
         status: 'success',

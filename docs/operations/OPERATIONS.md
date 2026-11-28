@@ -1168,3 +1168,5 @@ reste inchangé ; ne pas le journaliser en bloc.
 ## Inscription publique configurable (PRE-BETA-003, branche de travail)
 
 PUBLIC_REGISTRATION_ENABLED vaut true par défaut pour préserver le contrat existant ; false bloque POST /api/auth/register avant validation et création de compte (403). Les routes d'invitation restent soumises à leurs propres contrôles, sans contournement du service d'inscription. Recette intégrée invitations, autres surfaces de création de compte et présentation frontend à qualifier avant bêta. Aucun test exécuté ici.
+
+La politique d'inscription n'est pas une propriété de Linux, Caddy ou systemd. Le frontend la lit dynamiquement via GET /api/auth/registration-policy ; changer la variable d'environnement puis redémarrer l'API suffit, sous réserve de la recette complète et des contrats d'invitation. Pas de reconstruction Vite exigée par ce réglage.
