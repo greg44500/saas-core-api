@@ -76,6 +76,18 @@ describe('Cycle de vie du serveur', () => {
         expect(JSON.stringify(options.logger.error.mock.calls)).not.toContain('secret-uri');
     });
 
+    it('traite une erreur de liaison HTTP et ferme MongoDB', async () => {
+        const { lifecycle, server, options } = setup();
+        server.listen.mockImplementation(() => {
+            server.emit('error', new Error('EADDRINUSE'));
+        });
+        await expect(lifecycle.start()).rejects.toThrow('EADDRINUSE');
+        await lifecycle.stop({ failed: true });
+        expect(server.close).not.toHaveBeenCalled();
+        expect(options.disconnect).toHaveBeenCalledOnce();
+        expect(options.setExitCode).toHaveBeenCalledWith(1);
+    });
+
     it('ferme MongoDB même si la fermeture HTTP échoue', async () => {
         const { lifecycle, server, options } = setup();
         await lifecycle.start();

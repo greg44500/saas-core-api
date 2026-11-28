@@ -36,12 +36,12 @@ const connectDB = async (mongoURI) => {
 const disconnectDB = () => mongoose.disconnect();
 
 /** Bounded database probe; no writes or model/index initialization. */
-const checkMongoReadiness = async () => {
-    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+const checkMongoReadiness = async (connection = mongoose.connection) => {
+    if (connection.readyState !== 1 || !connection.db) {
         return false;
     }
     try {
-        await mongoose.connection.db.admin().command(
+        await connection.db.admin().command(
             { ping: 1 },
             { timeoutMS: 1500 },
         );

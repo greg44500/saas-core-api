@@ -9,6 +9,7 @@ import mongoose from 'mongoose';
 
 import {
     buildMongoConnectionOptions,
+    checkMongoReadiness,
     connectDB,
 } from '../../config/db.js';
 
@@ -67,5 +68,32 @@ describe('connectDB', () => {
         );
         expect(consoleErrorSpy).not.toHaveBeenCalled();
         expect(exitSpy).not.toHaveBeenCalled();
+    });
+});
+
+
+describe('checkMongoReadiness', () => {
+    it('refuse une connexion non établie sans effectuer de ping', async () => {
+        const admin = vi.fn();
+        expect(await checkMongoReadiness({
+            readyState: 0, db: { admin },
+        })).toBe(false);
+        expect(admin).not.toHaveBeenCalled();
+    });
+
+    it('exécute uniquement un ping avec un délai driver borné', async () => {
+        const command = vi.fn().mockResolvedValue({ ok: 1 });
+        const connection = { readyState: 1, db: { admin: () => ({ command }) } };
+        expect(await checkMongoReadiness(connection)).toBe(true);
+        expect(command).toHaveBeenCalledExactlyOnceWith(
+            { ping: 1 }, { timeoutMS: 1500 },
+        );
+    });
+
+    it('retourne false si la sonde échoue', async () => {
+        const command = vi.fn().mockRejectedValue(new Error('secret-uri'));
+        expect(await checkMongoReadiness({
+            readyState: 1, db: { admin: () => ({ command }) },
+        })).toBe(false);
     });
 });
