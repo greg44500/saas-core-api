@@ -30,6 +30,8 @@ describe('Frontière HTTP du reverse proxy', () => {
         const trust = app.get('trust proxy fn');
         expect(trust('127.0.0.1', 0)).toBe(false);
         expect(trust('203.0.113.10', 0)).toBe(false);
+        expect(trust('::ffff:203.0.113.10', 0)).toBe(false);
+        expect(trust('::ffff:198.51.100.20', 0)).toBe(false);
         const response = await request(app).get('/');
         expect(response.status).toBe(200);
         expect(response.body.protocol).toBe('http');
