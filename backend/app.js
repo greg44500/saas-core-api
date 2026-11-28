@@ -1,5 +1,6 @@
 import express from 'express';
 import { env } from './config/env.js';
+import { configureHttpTrustProxy } from './config/httpNetwork.config.js';
 import './config/applicationRolePermission.registry.js';
 import './config/applicationGlobalPermission.registry.js';
 import {
@@ -39,7 +40,7 @@ import { workspaceRouter } from './modules/workspace/workspace.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 const app = express();
 // Configure the trusted peer before request context and rate limiting.
-app.set('trust proxy', env.HTTP_TRUST_PROXY === 'loopback' ? 'loopback' : false);
+configureHttpTrustProxy(app, env.HTTP_TRUST_PROXY);
 app.use(helmet(helmetOptions))
 app.use(cors(corsOptions));// Placer avant les parsers et les routes pour que ce soit traité avec Cors
 app.use(cookieParser())
