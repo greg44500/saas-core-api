@@ -33,7 +33,7 @@ const startServer = async () => {
         await temporaryFileMaintenanceService
             .runStartupCleanup();
 
-        app.listen(env.PORT, () => {
+        app.listen({ port: env.PORT, host: env.HTTP_BIND_HOST }, () => {
             console.log(
                 `Serveur démarré sur le port ${env.PORT}.`,
             );

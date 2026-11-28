@@ -1120,3 +1120,24 @@ e2e/
 ```
 
 doit vérifier si `OPERATIONS.md` doit être mis à jour dans le même lot.
+
+
+## Profil réseau natif et isolation SMTP (chantier PRE-BETA-003, non livré)
+
+`HTTP_BIND_HOST` est une adresse IP facultative. Son absence préserve
+le comportement historique d'écoute. `HTTP_TRUST_PROXY` vaut `none` par
+défaut ; le mode explicite `loopback` exige une écoute sur 127.0.0.1 ou ::1.
+Ce profil est prévu pour un seul proxy HTTP local qui écrase les en-têtes
+X-Forwarded-For, X-Forwarded-Host et X-Forwarded-Proto. Le port interne ne
+doit pas être accessible depuis le réseau ; ne jamais activer une confiance
+globale. Les autres topologies nécessitent une conception spécifique.
+
+Vitest impose un SMTP local fictif et NODE_ENV=test indépendamment du .env
+de développement ; Zod refuse un hôte SMTP non local en mode test.
+Playwright conserve son SMTP local dédié. La recette d'un fournisseur réel
+se fait séparément en développement, avec des destinataires maîtrisés.
+
+Critères de qualification : tests de validation des variables, IP et
+limitation des requêtes derrière le proxy, vérification réelle du frontal,
+tests backend/frontend/E2E et gate. Aucune preuve de réussite n'est
+revendiquée avant exécution. Référence : https://expressjs.com/en/guide/behind-proxies/
