@@ -273,13 +273,29 @@ jobs:
           npm audit fix --package-lock-only --ignore-scripts || echo 'Frontend candidate audit fix reported a nonzero exit; inspect the final report.'
 
       - name: Review candidate diff and preserve patch
-        if: always() && steps.backend_candidate.outcome != 'skipped'
+        id: candidate_patch
+        if: always() && steps.backend_candidate.outcome == 'success' && steps.frontend_candidate.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
           # Only public registry tarball URLs may be printed in this patch.
-          node --input-type=module -e 'import { readFileSync } from "node:fs"; for (const file of ["package-lock.json","frontend/package-lock.json"]) { for (const entry of Object.values(JSON.parse(readFileSync(file,"utf8")).packages)) { if (!entry.resolved) continue; const url = new URL(entry.resolved); if (url.origin !== "https://registry.npmjs.org" || url.username || url.password || url.search || url.hash) throw new Error("Unexpected registry URL; candidate requires manual review"); } } }'
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          for (const file of ['package-lock.json', 'frontend/package-lock.json']) {
+              const lock = JSON.parse(readFileSync(file, 'utf8'));
+              if (!lock.packages || lock.lockfileVersion !== 3) throw new Error('Unexpected lockfile structure');
+              for (const entry of Object.values(lock.packages)) {
+                  if (!entry.resolved) continue;
+                  const url = new URL(entry.resolved);
+                  if (url.origin !== 'https://registry.npmjs.org' || url.username || url.password || url.search || url.hash) {
+                      throw new Error('Unexpected registry URL; candidate requires manual review');
+                  }
+              }
+          }
+          NODE
           git diff --no-ext-diff --no-color -- package.json package-lock.json frontend/package.json frontend/package-lock.json > "$RUNNER_TEMP/security-candidate.patch"
+          test -s "$RUNNER_TEMP/security-candidate.patch"
+          git apply --reverse --check "$RUNNER_TEMP/security-candidate.patch"
           echo 'SECURITY_CANDIDATE_PATCH_BEGIN'
           cat "$RUNNER_TEMP/security-candidate.patch"
           echo 'SECURITY_CANDIDATE_PATCH_END'
@@ -287,7 +303,7 @@ jobs:
           sha256sum "$RUNNER_TEMP/security-candidate.patch"
 
       - name: Upload reviewed-input candidate patch
-        if: always()
+        if: always() && steps.candidate_patch.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: pre-beta-003-security-candidate
