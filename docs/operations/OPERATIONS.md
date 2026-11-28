@@ -1182,3 +1182,5 @@ Les deux migrations additives d'index opérationnels partagent une comparaison s
 ### Qualification complémentaire PRE-BETA-003 (branche de travail)
 
 Le connecteur MongoDB générique applique aussi le profil local de tests lorsque NODE_ENV=test ; les wrappers de bootstrap produit dédiés conservent leurs propres gardes. Vitest sépare les chemins de stockage des fichiers et de quarantaine de ceux du développement et d'E2E. Les erreurs internes HTTP ne journalisent plus de message brut ni d'objet Error ; les réponses HTTP opérationnelles conservent leur contrat. Une erreur HTTP après écoute déclenche le drainage et la sortie non nulle. Qualification par la Core Gate requise.
+
+Les erreurs des cinq jobs de maintenance et de leurs points d'entrée autonomes sont journalisées avec le code JOB_FAILED, sans message brut ni objet Error. Les résultats fonctionnels et la propagation des erreurs aux ordonnanceurs sont conservés. Aucun job, purge ou migration n'est exécuté par cette revue ; l'activation d'un scheduler de production reste distincte et non autorisée à ce stade.
