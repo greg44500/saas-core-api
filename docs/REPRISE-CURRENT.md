@@ -1,3 +1,9 @@
+# Core — PRE-BETA-003 : qualification consolidée (2026-11-28)
+
+Branche `hardening/pre-beta-003-runtime`, PR #52 brouillon. Baseline publiée v1.2.1 ; cible proposée 1.3.0 (non publiée). Les inscriptions configurables et la readiness sont des ajouts génériques compatibles, justifiant une version mineure. Core Gate verte sur e529e5a ; résolution npm candidate verte, zéro vulnérabilité signalée, ancien audit rouge. Les lockfiles résolus sont intégrés avec les métadonnées de release et un test SMTP loopback. La nouvelle Core Gate et l'audit des lockfiles réellement committés restent à valider. Ne pas modifier main, taguer, publier ou intégrer au produit avant qualification et accord. Voir docs/releases/1.3.0.md.
+
+---
+
 # Core — Centre d’aide : onglets par chevrons et cartes en cascade (2026-10-28)
 
 **Décision utilisateur validée :** le centre d’aide utilise des chevrons gauche/droite à la place de la barre de défilement visible et affiche les cartes par **Staggered Fade-In Up** lors du chargement et de chaque changement de catégorie. Effet cible : déplacement vertical de 8 px, durée 280 ms, décalage de 70 ms entre cartes, limité à 8 intervalles ; navigation des onglets, clics, recherche et liens inchangés. La préférence système `prefers-reduced-motion` et le profil `a11y-enhanced` évitent l’animation ; aucune nouvelle dépendance Motion.

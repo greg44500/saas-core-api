@@ -4,9 +4,30 @@ Ce fichier suit les releases formelles de `saas-core-api` à partir de D-015.
 
 La première release candidate formelle du Core est `v1.0.0-rc.1`, publiée le 2026-09-17. L’historique détaillé antérieur à cette première candidate reste disponible dans Git ; il n’est pas reconstruit artificiellement comme une succession de versions qui n’ont jamais été publiées.
 
-## Unreleased
+## Unreleased — cible 1.3.0
 
-Aucun changement supplémentaire documenté.
+Release mineure en préparation (PRE-BETA-003). Non publiée.
+
+### Added
+
+- politique d'inscription publique configurable (ouverte par défaut) et endpoint de lecture ;
+- readiness MongoDB, configuration du bind HTTP et de la confiance du reverse proxy local ;
+- audit indépendant des dépendances npm.
+
+### Security / Fixed
+
+- isolation stricte MongoDB, SMTP et stockage des campagnes de tests ;
+- comparaison des définitions d'index opérationnels sans suppression automatique ;
+- arrêt gracieux et journaux d'erreur HTTP/maintenance bornés ;
+- actualisation des dépendances directes et transitives selon les rapports npm du 2026-11-28, notamment proxy-addr, Mongoose, Multer, Nodemailer, Zod, Vitest et Vite.
+
+### Impact
+
+- Node.js 24 inchangé ; Nodemailer passe de 9 à 10, qualification SMTP locale et recette fournisseur requises ;
+- aucune nouvelle migration de données ; vérifier les index existants avant déploiement ;
+- nouvelles variables optionnelles HTTP_BIND_HOST, HTTP_TRUST_PROXY et PUBLIC_REGISTRATION_ENABLED ;
+- test runners et cibles MongoDB de test soumis au profil local strict ;
+- publication conditionnée aux deux contrôles CI et à la validation post-merge. Voir docs/releases/1.3.0.md.
 
 ---
 
