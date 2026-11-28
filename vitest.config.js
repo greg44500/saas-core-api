@@ -1,10 +1,17 @@
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { inspectTestMongoTarget } from './backend/utils/testMongoTarget.js';
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+    const loaded = loadEnv(mode, process.cwd(), '');
+    const target = inspectTestMongoTarget(loaded.MONGODB_URI, 'integration');
+    return {
     test: {
         env: {
-            ...loadEnv(mode, process.cwd(), ''),
+            ...loaded,
+            MONGODB_URI: target.uri,
+            ALLOW_DEVELOPMENT_DATA_RESET: 'false',
+            E2E_BYPASS_RATE_LIMITS: 'false',
             NODE_ENV: 'test',
             HTTP_TRUST_PROXY: 'none',
             PUBLIC_REGISTRATION_ENABLED: 'true',
@@ -21,4 +28,5 @@ export default defineConfig(({ mode }) => ({
         // Serializing files prevents one test file from deleting another's fixtures.
         fileParallelism: false,
     },
-}));
+    };
+});

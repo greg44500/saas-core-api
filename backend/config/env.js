@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { inspectTestMongoTarget } from '../utils/testMongoTarget.js';
 import { FILE_STORAGE_PROVIDER } from '../constants/file.constants.js';
 
 const PRODUCTION_PLACEHOLDER_VALUES = new Set([
@@ -15,15 +16,12 @@ const isKnownPlaceholder = (value) => (
     && PRODUCTION_PLACEHOLDER_VALUES.has(value.trim())
 );
 
-const getMongoDatabaseName = (mongodbUri) => {
+const isSafeE2eMongoUri = (uri) => {
     try {
-        const parsedUri = new URL(mongodbUri);
-
-        return decodeURIComponent(
-            parsedUri.pathname.replace(/^\//, ''),
-        );
+        inspectTestMongoTarget(uri, 'e2e');
+        return true;
     } catch {
-        return '';
+        return false;
     }
 };
 
@@ -246,12 +244,12 @@ const envSchema = z.object({
             });
         }
 
-        if (!getMongoDatabaseName(config.MONGODB_URI).endsWith('_e2e_test')) {
+        if (!isSafeE2eMongoUri(config.MONGODB_URI)) {
             context.addIssue({
                 code: 'custom',
                 path: ['E2E_BYPASS_RATE_LIMITS'],
                 message:
-                    'E2E_BYPASS_RATE_LIMITS exige une base MongoDB se terminant par _e2e_test',
+                    'E2E_BYPASS_RATE_LIMITS exige une base MongoDB locale dédiée _e2e_test',
             });
         }
     }
