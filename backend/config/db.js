@@ -32,7 +32,28 @@ const connectDB = async (mongoURI) => {
     );
 };
 
+/** Close the shared MongoDB connection after HTTP has drained. */
+const disconnectDB = () => mongoose.disconnect();
+
+/** Bounded database probe; no writes or model/index initialization. */
+const checkMongoReadiness = async () => {
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+        return false;
+    }
+    try {
+        await mongoose.connection.db.admin().command(
+            { ping: 1 },
+            { timeoutMS: 1500 },
+        );
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 export {
     buildMongoConnectionOptions,
+    checkMongoReadiness,
     connectDB,
+    disconnectDB,
 };

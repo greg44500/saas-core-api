@@ -1141,3 +1141,21 @@ Critères de qualification : tests de validation des variables, IP et
 limitation des requêtes derrière le proxy, vérification réelle du frontal,
 tests backend/frontend/E2E et gate. Aucune preuve de réussite n'est
 revendiquée avant exécution. Référence : https://expressjs.com/en/guide/behind-proxies/
+
+
+## Cycle de vie et readiness (PRE-BETA-003, branche de travail)
+
+Le GET /api/health reste le liveness historique. GET /api/health/ready
+renvoie 200 { status: "ready" } si la connexion MongoDB est établie et
+le ping sans écriture réussit (timeout driver 1500 ms) ; 503
+{ status: "unavailable" } dans les autres cas, notamment à l'arrêt.
+Aucun détail du driver n'est renvoyé. Les contrôles SMTP, ClamAV, stockage
+et initialisation des index ne sont pas couverts par cette sonde.
+
+SIGINT et SIGTERM déclenchent un arrêt idempotent : refuser la readiness,
+cesser d'accepter de nouvelles connexions HTTP, attendre la fermeture HTTP
+puis déconnecter MongoDB. Délai maximal 25 s ; au-delà, sortie non nulle.
+Un superviseur systemd doit laisser une marge (TimeoutStopSec=30s ou plus).
+Les erreurs de démarrage et de fermeture sont journalisées sans texte brut
+du driver. Les logs métier et maintenance restent à auditer séparément.
+Tests préparés, aucune exécution revendiquée.
